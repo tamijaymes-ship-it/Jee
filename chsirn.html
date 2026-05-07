@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>🐱 JEE Predictor · Pink Cat Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff5f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* pink glowing background */
+    .pink-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 40% 50%, #ffe0ec, #ffeef4);
+      z-index: 0;
+      animation: pinkGlow 7s infinite alternate;
+    }
+    @keyframes pinkGlow {
+      0% { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.02); background: radial-gradient(circle at 70% 40%, #ffd6e8, #fff0f5); }
+    }
+
+    /* floating cat animation */
+    .floating-cat {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      font-size: 48px;
+      animation: catFloat 8s infinite ease-in-out;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px #ff99bb);
+      opacity: 0.85;
+    }
+    .floating-cat:nth-child(2) {
+      bottom: auto;
+      top: 20px;
+      right: 20px;
+      left: auto;
+      font-size: 40px;
+      animation: catFloat 6s infinite reverse;
+    }
+    @keyframes catFloat {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    /* particle canvas (soft pink particles) */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* glass card – pink edition */
+    .glass-card {
+      background: rgba(255, 250, 252, 0.85);
+      backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      border: 1px solid rgba(255, 180, 200, 0.8);
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 200, 215, 0.5);
+      padding: 2rem;
+      transition: all 0.2s;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #d94c8c, #b83b6b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: #c27a9a;
+      border-left: 3px solid #ff99bb;
+      padding-left: 12px;
+      margin: 0.5rem 0 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #b95c82;
+      margin: 1rem 0 0.4rem;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 240, 245, 0.9);
+      border: 1px solid #ffc0d0;
+      border-radius: 2rem;
+      color: #4a2e3a;
+      font-size: 0.95rem;
+      outline: none;
+      font-weight: 500;
+    }
+
+    select:focus, input:focus {
+      border-color: #ff8bb0;
+      box-shadow: 0 0 0 2px rgba(255, 140, 176, 0.3);
+    }
+
+    .btn-glow {
+      background: linear-gradient(105deg, #f5b0ca, #e87aa8);
+      width: 100%;
+      border: none;
+      padding: 12px;
+      border-radius: 2.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      margin-top: 1.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #ffbfd4;
+    }
+
+    .btn-glow:hover {
+      background: linear-gradient(105deg, #ff9bbf, #e8699b);
+      transform: scale(1.01);
+      box-shadow: 0 0 15px #ff99bb;
+    }
+
+    .result-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .result-item {
+      flex: 1;
+      background: rgba(255, 230, 240, 0.7);
+      border-radius: 1.5rem;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid #ffc0d0;
+    }
+
+    .result-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(145deg, #d94c8c, #b83b6b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .info-note {
+      font-size: 0.65rem;
+      margin-top: 1.2rem;
+      text-align: center;
+      color: #b47a94;
+    }
+
+    @media (max-width: 550px) {
+      .glass-card { padding: 1.5rem; }
+      h1 { font-size: 1.4rem; }
+      .floating-cat { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+<div class="pink-bg"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="floating-cat"><i class="fas fa-cat"></i> 🐱</div>
+<div class="floating-cat"><i class="fas fa-cat"></i> ✨</div>
+
+<div class="wrapper">
+  <div class="glass-card">
+    <h1><i class="fas fa-chart-line"></i> JEE Main 2026 · Pink Predictor</h1>
+    <div class="sub">Shift‑wise normalization | by Astha & Aditya (IIT Mandi) 🐾</div>
+
+    <label><i class="fas fa-calendar-alt"></i> Select Shift</label>
+    <select id="shiftSelect">
+      <option value="">-- Choose Shift --</option>
+      <option value="21S1">21 Jan Shift 1 (Moderate)</option>
+      <option value="21S2">21 Jan Shift 2 (Hard)</option>
+      <option value="22S1">22 Jan Shift 1 (Easy)</option>
+      <option value="22S2">22 Jan Shift 2 (Moderate)</option>
+      <option value="23S1">23 Jan Shift 1 (Easy+)</option>
+      <option value="23S2">23 Jan Shift 2 (Hard+)</option>
+      <option value="24S1">24 Jan Shift 1 (Moderate-Easy)</option>
+      <option value="24S2">24 Jan Shift 2 (Brutal)</option>
+      <option value="28S1">28 Jan Shift 1 (Very Easy)</option>
+      <option value="28S2">28 Jan Shift 2 (Moderate)</option>
+    </select>
+
+    <label><i class="fas fa-pen-fancy"></i> Expected Marks (0–300)</label>
+    <input type="number" id="marksInput" min="0" max="300" step="1" placeholder="e.g., 178" />
+
+    <button id="predictBtn" class="btn-glow"><i class="fas fa-microchip"></i> Predict Percentile 🐱</button>
+
+    <div id="resultArea" class="result-row" style="display: none;">
+      <div class="result-item"><i class="fas fa-percent"></i> Percentile<br><span class="result-value" id="percentileVal">--</span></div>
+      <div class="result-item"><i class="fas fa-trophy"></i> Expected AIR<br><span class="result-value" id="rankVal">--</span></div>
+    </div>
+    <div class="info-note"><i class="fas fa-heart"></i> Based on 15-16 lakh candidates & shift‑specific curves • meow magic ✨</div>
+  </div>
+</div>
+
+<script>
+  // ======================== AUDIO FEEDBACK (soft beep) ========================
+  let audioCtx = null;
+  function initAudio() {
+    if (audioCtx) return;
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  function playBeep() {
+    if (!audioCtx) initAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(() => {
+        beepNow();
+      }).catch(()=>{});
+    } else {
+      beepNow();
+    }
+  }
+  function beepNow() {
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.06;
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.12);
+      osc.stop(audioCtx.currentTime + 0.12);
+    } catch(e) {}
+  }
+
+  // attach click sound to interactive elements
+  function attachSoundToButtons() {
+    const elements = document.querySelectorAll('button, select, input, .tab, .chip');
+    elements.forEach(el => {
+      el.addEventListener('click', (e) => {
+        // avoid double beep if button already has click handler that triggers another
+        if (el.id !== 'predictBtn') playBeep();
+      });
+    });
+    const predictBtn = document.getElementById('predictBtn');
+    if (predictBtn) {
+      predictBtn.addEventListener('click', () => { playBeep(); });
+    }
+  }
+
+  // ======================== PREDICTION ENGINE (unchanged, exact logic) ========================
+  const baseCurve = [
+    { p: 99.99, f: 1.45 }, { p: 99.9,  f: 1.33 }, { p: 99.8,  f: 1.25 }, { p: 99.7,  f: 1.20 },
+    { p: 99.6,  f: 1.15 }, { p: 99.5,  f: 1.12 }, { p: 99.4,  f: 1.09 }, { p: 99.3,  f: 1.06 },
+    { p: 99.2,  f: 1.04 }, { p: 99.1,  f: 1.02 }, { p: 99.0,  f: 1.00 }, { p: 98.5, f: 0.927 },
+    { p: 98.0, f: 0.876 }, { p: 97.5, f: 0.824 }, { p: 97.0, f: 0.788 }, { p: 96.5, f: 0.756 },
+    { p: 96.0, f: 0.725 }, { p: 95.5, f: 0.699 }, { p: 95.0, f: 0.674 }, { p: 94.0, f: 0.637 },
+    { p: 93.0, f: 0.596 }, { p: 92.0, f: 0.560 }, { p: 91.0, f: 0.534 }, { p: 90.0, f: 0.508 },
+    { p: 80.0, f: 0.400 }, { p: 70.0, f: 0.320 }, { p: 60.0, f: 0.260 }, { p: 50.0, f: 0.210 },
+    { p: 40.0, f: 0.170 }, { p: 30.0, f: 0.140 }, { p: 20.0, f: 0.110 }, { p: 10.0, f: 0.080 },
+    { p: 0.0,  f: 0.040 }
+  ];
+  const shiftM99 = {
+    "21S1": 170, "21S2": 179, "22S1": 184, "22S2": 150,
+    "23S1": 172, "23S2": 152, "24S1": 174, "24S2": 158,
+    "28S1": 170, "28S2": 185
+  };
+  const BLACKLIST = [289, 293, 294, 297, 298, 299];
+  function difficultyFactor(M99) { return Math.min(Math.max((M99 - 151) / (236 - 151), 0), 1); }
+  function adjustedF(pt, M99) {
+    const t = difficultyFactor(M99);
+    if (pt.p === 99.0) return 1.0;
+    if (pt.p > 99.0) return pt.f * (1.08 - 0.20 * t);
+    return pt.f * (0.96 + 0.04 * t);
+  }
+  function generateCurve(M99) { return baseCurve.map(pt => ({ p: pt.p, m: adjustedF(pt, M99) * M99 })); }
+  function getPercentile(curve, marks) {
+    if (marks >= curve[0].m) return curve[0].p;
+    if (marks <= curve[curve.length-1].m) return curve[curve.length-1].p;
+    for (let i=0; i<curve.length-1; i++) {
+      if (marks <= curve[i].m && marks >= curve[i+1].m)
+        return curve[i].p + (marks - curve[i].m) * (curve[i+1].p - curve[i].p) / (curve[i+1].m - curve[i].m);
+    }
+    return 0;
+  }
+  function getRankRange(p) {
+    let lower = Math.floor((100 - p) * 1500000 / 100);
+    let upper = Math.floor((100 - p) * 1600000 / 100);
+    return { lower: Math.max(1, lower), upper: Math.max(1, upper) };
+  }
+
+  const shiftSelect = document.getElementById('shiftSelect');
+  const marksInput = document.getElementById('marksInput');
+  const predictBtn = document.getElementById('predictBtn');
+  const resultArea = document.getElementById('resultArea');
+  const percentileSpan = document.getElementById('percentileVal');
+  const rankSpan = document.getElementById('rankVal');
+
+  predictBtn.addEventListener('click', () => {
+    const shift = shiftSelect.value;
+    let marks = parseInt(marksInput.value, 10);
+    if (!shift) { alert("🐱 Please select a shift first."); return; }
+    if (isNaN(marks) || marks < 0 || marks > 300) { alert("🐱 Enter marks between 0-300."); return; }
+    if (BLACKLIST.includes(marks)) { alert("🐱 Blacklisted marks (289,293,294,297,298,299). Choose different value."); return; }
+    const M99 = shiftM99[shift];
+    if (!M99) { alert("🐱 Shift data error."); return; }
+    const curve = generateCurve(M99);
+    let percentile = getPercentile(curve, marks);
+    percentile = Math.min(99.99, Math.max(0, percentile));
+    const { lower, upper } = getRankRange(percentile);
+    percentileSpan.innerText = percentile.toFixed(2) + "%";
+    rankSpan.innerText = `# ${lower.toLocaleString()} – ${upper.toLocaleString()}`;
+    resultArea.style.display = "flex";
+  });
+
+  // ======================== PINK PARTICLE BACKGROUND (soft blue-pink) ========================
+  const canvas = document.getElementById('bgCanvas');
+  let ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouseX = 0, mouseY = 0;
+
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.vx = (Math.random() - 0.5) * 0.35;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.size = Math.random() * 2 + 0.8;
+      this.alpha = Math.random() * 0.5 + 0.2;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0) this.x = canvas.width;
+      if (this.x > canvas.width) this.x = 0;
+      if (this.y < 0) this.y = canvas.height;
+      if (this.y > canvas.height) this.y = 0;
+      const dx = mouseX - this.x, dy = mouseY - this.y, dist = Math.hypot(dx, dy);
+      if (dist < 130) {
+        const angle = Math.atan2(dy, dx), force = (130 - dist) / 1400;
+        this.vx -= Math.cos(angle) * force;
+        this.vy -= Math.sin(angle) * force;
+        let spd = Math.hypot(this.vx, this.vy);
+        if (spd > 0.9) { this.vx *= 0.98; this.vy *= 0.98; }
+      }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 160, 200, ${this.alpha * 0.7})`;
+      ctx.fill();
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = '#ff99bb';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function initParticles(n=150) { particles = Array.from({length:n}, () => new Particle()); }
+  function drawLines() {
+    for (let i=0; i<particles.length; i++)
+      for (let j=i+1; j<particles.length; j++) {
+        const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+        if (d < 110) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(255, 140, 180, ${0.08 * (1 - d/110)})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff5f8';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', () => { resizeCanvas(); initParticles(150); });
+  window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  resizeCanvas();
+  initParticles(150);
+  animate();
+
+  // attach audio to all interactive elements after DOM ready
+  attachSoundToButtons();
+</script>
+</body>
+</html>
